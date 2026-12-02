@@ -89,15 +89,15 @@ Success criteria
 
 Steps
 
-- [ ] Backend: `POST /api/login` accepts `user` / `password`, sets an HTTP-only session cookie (random token kept in memory); `POST /api/logout` clears it; `GET /api/me` returns the user or 401
-- [ ] Frontend: login page shown at `/` when `GET /api/me` returns 401; login form with error message on bad credentials; Kanban shown when signed in; logout button in the header
-- [ ] Update docs and AGENTS.md files
+- [x] Backend: `POST /api/login` accepts `user` / `password`, sets an HTTP-only session cookie (random token kept in memory); `POST /api/logout` clears it; `GET /api/me` returns the user or 401
+- [x] Frontend: login page shown at `/` when `GET /api/me` returns 401; login form with error message on bad credentials; Kanban shown when signed in; logout button in the header
+- [x] Update docs and AGENTS.md files
 
 Tests
 
-- [ ] pytest: correct credentials return 200 and a cookie; wrong credentials 401; `/api/me` with and without cookie; logout invalidates the session
-- [ ] Vitest: login form renders, submits, shows error on failure, board shown on success
-- [ ] Playwright: unauthenticated visit shows login; wrong password shows error; correct login shows board; logout returns to login; reload keeps session
+- [x] pytest: correct credentials return 200 and a cookie; wrong credentials 401; `/api/me` with and without cookie; logout invalidates the session
+- [x] Vitest: login form renders, submits, shows error on failure, board shown on success
+- [x] Playwright: unauthenticated visit shows login; wrong password shows error; correct login shows board; logout returns to login; reload keeps session
 
 Success criteria
 
