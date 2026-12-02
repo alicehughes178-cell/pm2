@@ -43,4 +43,50 @@ describe("KanbanBoard", () => {
 
     expect(within(column).queryByText("New card")).not.toBeInTheDocument();
   });
+
+  it("edits a card and saves", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    await userEvent.click(
+      within(column).getByRole("button", { name: /edit align roadmap themes/i })
+    );
+    const title = within(column).getByLabelText("Card title");
+    await userEvent.clear(title);
+    await userEvent.type(title, "Renamed card");
+    const details = within(column).getByLabelText("Card details");
+    await userEvent.clear(details);
+    await userEvent.type(details, "New details");
+    await userEvent.click(within(column).getByRole("button", { name: "Save" }));
+
+    expect(within(column).getByText("Renamed card")).toBeInTheDocument();
+    expect(within(column).getByText("New details")).toBeInTheDocument();
+    expect(within(column).queryByText("Align roadmap themes")).not.toBeInTheDocument();
+  });
+
+  it("cancels a card edit without changing the card", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    await userEvent.click(
+      within(column).getByRole("button", { name: /edit align roadmap themes/i })
+    );
+    const title = within(column).getByLabelText("Card title");
+    await userEvent.clear(title);
+    await userEvent.type(title, "Discarded");
+    await userEvent.click(within(column).getByRole("button", { name: "Cancel" }));
+
+    expect(within(column).getByText("Align roadmap themes")).toBeInTheDocument();
+    expect(within(column).queryByText("Discarded")).not.toBeInTheDocument();
+  });
+
+  it("does not save an edit with an empty title", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    await userEvent.click(
+      within(column).getByRole("button", { name: /edit align roadmap themes/i })
+    );
+    await userEvent.clear(within(column).getByLabelText("Card title"));
+    await userEvent.click(within(column).getByRole("button", { name: "Save" }));
+
+    expect(within(column).getByLabelText("Card title")).toBeInTheDocument();
+  });
 });

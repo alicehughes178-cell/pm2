@@ -4,9 +4,8 @@ FastAPI app managed with `uv` (Python 3.13). Dependencies are in `pyproject.toml
 
 ## Layout
 
-- `app/main.py` - FastAPI app. `GET /api/hello` returns JSON. Static files in `app/static/` are mounted at `/` last, so `/api` routes take precedence. (Part 3 replaces `app/static/` with the built frontend.)
-- `app/static/index.html` - temporary hello world page that calls `/api/hello`
-- `tests/` - pytest tests; `pythonpath = ["."]` in `pyproject.toml` lets tests import `app`
+- `app/main.py` - FastAPI app. `GET /api/hello` returns JSON (also used by the start script as a readiness check). The built frontend (`../frontend/out`) is mounted at `/` last, so `/api` routes take precedence. `check_dir=False` lets the app import and API tests run before the frontend is built.
+- `tests/` - pytest tests; `pythonpath = ["."]` in `pyproject.toml` lets tests import `app`. The test for `GET /` needs `frontend/out` to exist (run `npm run build` in `frontend/`, or start the app once with the script).
 
 ## Commands
 

@@ -39,3 +39,21 @@ test("moves a card between columns", async ({ page }) => {
   await page.mouse.up();
   await expect(targetColumn.getByTestId("card-card-1")).toBeVisible();
 });
+
+test("edits a card", async ({ page }) => {
+  await page.goto("/");
+  const card = page.getByTestId("card-card-1");
+  await card.getByRole("button", { name: /edit align roadmap themes/i }).click();
+  await card.getByLabel("Card title").fill("Edited title");
+  await card.getByLabel("Card details").fill("Edited details.");
+  await card.getByRole("button", { name: "Save" }).click();
+  await expect(card.getByText("Edited title")).toBeVisible();
+  await expect(card.getByText("Edited details.")).toBeVisible();
+});
+
+test("renames a column", async ({ page }) => {
+  await page.goto("/");
+  const input = page.getByTestId("column-col-backlog").getByLabel("Column title");
+  await input.fill("Ideas");
+  await expect(input).toHaveValue("Ideas");
+});

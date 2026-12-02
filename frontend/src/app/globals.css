@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --accent-yellow: #ecad0a;
-  --primary-blue: #209dd7;
-  --secondary-purple: #753991;
-  --navy-dark: #032147;
-  --gray-text: #888888;
-  --surface: #f7f8fb;
+  --accent-blue: #65b0b7;
+  --teal: #028f9d;
+  --deep-teal: #224054;
+  --navy: #002b37;
+  --navy-tint: #395a63;
+  --warm-grey: #cad2d4;
+  --surface: #ffffff;
   --surface-strong: #ffffff;
-  --stroke: rgba(3, 33, 71, 0.08);
-  --shadow: 0 18px 40px rgba(3, 33, 71, 0.12);
+  --stroke: #cad2d4;
+  --shadow: 0 18px 40px rgba(0, 43, 55, 0.12);
 }
 
 @theme inline {
   --color-background: var(--surface);
-  --color-foreground: var(--navy-dark);
+  --color-foreground: var(--navy);
   --font-sans: var(--font-body);
 }
 
@@ -24,7 +25,7 @@
 
 body {
   background: var(--surface);
-  color: var(--navy-dark);
+  color: var(--navy);
   font-family: var(--font-body), "Segoe UI", sans-serif;
   margin: 0;
 }

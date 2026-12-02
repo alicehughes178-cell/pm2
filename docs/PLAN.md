@@ -66,18 +66,18 @@ Success criteria
 
 Steps
 
-- [ ] Set `output: "export"` in `frontend/next.config.ts`; confirm `npm run build` produces `frontend/out/`
-- [ ] Replace the example HTML in the backend with `StaticFiles(directory=frontend/out, html=True)` mounted at `/` (after API routes)
-- [ ] Update start scripts to run `npm ci` / `npm run build` in `frontend/` when `out/` is missing or stale
-- [ ] Apply the project colour scheme from AGENTS.md to `globals.css` and components (replace yellow/blue/purple variables)
-- [ ] Add card editing (click to edit title and details), since this is a stated requirement and is missing from the demo
-- [ ] Update `frontend/AGENTS.md` to reflect changes
+- [x] Set `output: "export"` in `frontend/next.config.ts`; confirm `npm run build` produces `frontend/out/`
+- [x] Replace the example HTML in the backend with `StaticFiles(directory=frontend/out, html=True)` mounted at `/` (after API routes)
+- [x] Update start scripts to run `npm ci` / `npm run build` in `frontend/` when `out/` is missing or stale
+- [x] Apply the project colour scheme from AGENTS.md to `globals.css` and components (replace yellow/blue/purple variables)
+- [x] Add card editing (click to edit title and details), since this is a stated requirement and is missing from the demo
+- [x] Update `frontend/AGENTS.md` to reflect changes
 
 Tests
 
-- [ ] Vitest: existing tests still pass; new tests for card edit (save, cancel), rename column
-- [ ] Playwright (run against the backend at port 8000, not the dev server): board loads at `/`, add, edit, delete and drag a card
-- [ ] pytest: `GET /` serves the built index
+- [x] Vitest: existing tests still pass; new tests for card edit (save, cancel), rename column
+- [x] Playwright (run against the backend at port 8000, not the dev server): board loads at `/`, add, edit, delete and drag a card
+- [x] pytest: `GET /` serves the built index
 
 Success criteria
 

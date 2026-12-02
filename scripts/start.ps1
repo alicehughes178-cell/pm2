@@ -7,6 +7,21 @@ if ((Test-Path $pidFile) -and (Get-Process -Id (Get-Content $pidFile) -ErrorActi
 }
 
 uv sync --project "$root/backend"
+
+# Build the frontend if it has not been built or the source is newer
+$frontend = Join-Path $root "frontend"
+$index = Join-Path $frontend "out/index.html"
+$sources = "src", "public", "package.json", "next.config.ts" | ForEach-Object { Join-Path $frontend $_ }
+$newest = Get-ChildItem $sources -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not (Test-Path $index) -or $newest.LastWriteTime -gt (Get-Item $index).LastWriteTime) {
+    Push-Location $frontend
+    if (-not (Test-Path node_modules)) { npm ci }
+    npm run build
+    $buildFailed = $LASTEXITCODE -ne 0
+    Pop-Location
+    if ($buildFailed) { Write-Host "Frontend build failed"; exit 1 }
+}
+
 $python = Join-Path $root "backend/.venv/Scripts/python.exe"
 $log = Join-Path $PSScriptRoot "server.log"
 $port = if ($env:PORT) { $env:PORT } else { "8000" }

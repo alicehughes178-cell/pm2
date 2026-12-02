@@ -10,6 +10,14 @@ if [ -f "$pid_file" ] && kill -0 "$(cat "$pid_file")" 2>/dev/null; then
 fi
 
 uv sync --project "$root/backend"
+
+# Build the frontend if it has not been built or the source is newer
+frontend="$root/frontend"
+index="$frontend/out/index.html"
+if [ ! -f "$index" ] || [ -n "$(find "$frontend/src" "$frontend/public" "$frontend/package.json" "$frontend/next.config.ts" -newer "$index" -print -quit)" ]; then
+    (cd "$frontend" && { [ -d node_modules ] || npm ci; } && npm run build)
+fi
+
 cd "$root/backend"
 nohup .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$port" \
     > "$root/scripts/server.log" 2>&1 &
