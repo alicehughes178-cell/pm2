@@ -15,30 +15,31 @@ For the MVP, there will only be a user sign in (hardcoded to 'user' and 'passwor
 
 For the MVP, there will only be 1 Kanban board per signed in user.
 
-For the MVP, this will run locally (in a docker container)
+For the MVP, this will run locally
 
 ## Technical Decisions
 
 - NextJS frontend
 - Python FastAPI backend, including serving the static NextJS site at /
-- Everything packaged into a Docker container
-- Use "uv" as the package manager for python in the Docker container
-- Use OpenRouter for the AI calls. An OPENROUTER_API_KEY is in .env in the project root
-- Use `openai/gpt-oss-120b` as the model
+- Use "uv" as the package manager for python
+- Use OpenAI API for the AI calls. An OPENAI_API_KEY is in .env in the project root
+- Use `openai/gpt-6.2-sol` as the model
 - Use SQLLite local database for the database, creating a new db if it doesn't exist
 - Start and Stop server scripts for Mac, PC, Linux in scripts/
 
 ## Starting Point
 
-A working MVP of the frontend has been built and is already in frontend. This is not yet designed for the Docker setup. It's a pure frontend-only demo.
+A working MVP of the frontend has been built and is already in frontend.
 
 ## Color Scheme
 
-- Accent Yellow: `#ecad0a` - accent lines, highlights
-- Blue Primary: `#209dd7` - links, key sections
-- Purple Secondary: `#753991` - submit buttons, important actions
-- Dark Navy: `#032147` - main headings
-- Gray Text: `#888888` - supporting text, labels
+- Accent Blue: `#65B0B7` - highlights, accents on dark backgrounds
+- Teal Primary: `#028F9D` - links, key sections
+- Deep Teal Secondary: `#224054` - submit buttons, important actions
+- Dark Navy: `#002B37` - main headings, body text
+- Navy Tint: `#395A63` - supporting text, labels
+- Warm Grey: `#CAD2D4` - card backgrounds, dividers
+- White: `#FFFFFF` - page background, text on dark
 
 ## Coding standards
 
