@@ -174,3 +174,7 @@ cython_debug/
 
 .DS_Store
 
+
+# Server runtime files
+scripts/.server.pid
+scripts/server.log*

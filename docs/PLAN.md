@@ -46,15 +46,15 @@ Success criteria
 
 Steps
 
-- [ ] `uv init` the backend in `backend/`; add `fastapi`, `uvicorn`, `pytest`, `httpx`
-- [ ] `backend/app/main.py`: FastAPI app with `GET /api/hello` returning JSON, and static example HTML served at `/` from `backend/app/static/`
-- [ ] Write `scripts/start.ps1`, `scripts/stop.ps1`, `scripts/start.sh`, `scripts/stop.sh` (start runs server in background and writes a PID file; stop reads it and terminates the process)
-- [ ] Update `backend/AGENTS.md` and `scripts/AGENTS.md`; add `.env` loading note
-- [ ] Minimal root `README.md` with run instructions
+- [x] `uv init` the backend in `backend/`; add `fastapi`, `uvicorn`, `pytest`, `httpx`
+- [x] `backend/app/main.py`: FastAPI app with `GET /api/hello` returning JSON, and static example HTML served at `/` from `backend/app/static/`
+- [x] Write `scripts/start.ps1`, `scripts/stop.ps1`, `scripts/start.sh`, `scripts/stop.sh` (start runs server in background and writes a PID file; stop reads it and terminates the process)
+- [x] Update `backend/AGENTS.md` and `scripts/AGENTS.md`; add `.env` loading note
+- [x] Minimal root `README.md` with run instructions
 
 Tests
 
-- [ ] pytest: `GET /api/hello` returns 200 and expected JSON; `GET /` returns 200 HTML containing the hello text
+- [x] pytest: `GET /api/hello` returns 200 and expected JSON; `GET /` returns 200 HTML containing the hello text
 
 Success criteria
 
