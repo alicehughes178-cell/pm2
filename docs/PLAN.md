@@ -169,15 +169,15 @@ Success criteria
 
 Steps
 
-- [ ] Add `openai` and `python-dotenv` (or load `.env` via uvicorn `--env-file`); module `backend/app/ai.py` with one function calling `gpt-6.2-sol` through the OpenAI client
-- [ ] Temporary endpoint or script that asks "What is 2+2?" and returns the reply
-- [ ] Clear error if `OPENAI_API_KEY` is missing
+- [x] Add `openai` and `python-dotenv` (or load `.env` via uvicorn `--env-file`); module `backend/app/ai.py` with one function calling `gpt-6.2-sol` through the OpenAI client
+- [x] Temporary endpoint or script that asks "What is 2+2?" and returns the reply
+- [x] Clear error if `OPENAI_API_KEY` is missing
 
 Tests
 
-- [ ] pytest with mocked OpenAI client: function sends the right model and messages and returns the text
-- [ ] pytest real call, skipped when `OPENAI_API_KEY` is not set: "What is 2+2?" reply contains "4"
-- [ ] Manual check: run the real-call test once and report the output to the user
+- [x] pytest with mocked OpenAI client: function sends the right model and messages and returns the text
+- [x] pytest real call, skipped when `OPENAI_API_KEY` is not set: "What is 2+2?" reply contains "4"
+- [x] Manual check: run the real-call test once and report the output to the user
 
 Success criteria
 
