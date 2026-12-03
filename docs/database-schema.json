@@ -1,0 +1,79 @@
+{
+  "database": "sqlite",
+  "file": "backend/data/pm.db",
+  "version": 1,
+  "pragmas": {
+    "foreign_keys": "ON"
+  },
+  "tables": [
+    {
+      "name": "users",
+      "description": "One row per user. The MVP signs in a single hardcoded user, but the table supports many.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "primaryKey": true, "autoincrement": true },
+        { "name": "username", "type": "TEXT", "nullable": false, "unique": true }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "boards",
+      "description": "A user's Kanban board. The unique user_id enforces one board per user for the MVP; drop it to allow several.",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "primaryKey": true, "autoincrement": true },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "unique": true,
+          "references": { "table": "users", "column": "id", "onDelete": "CASCADE" }
+        },
+        { "name": "title", "type": "TEXT", "nullable": false, "default": "My Board" }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "columns",
+      "description": "Columns of a board, ordered by position (0-based, contiguous). id is a text id, unique across all boards, in the same form the frontend uses (for example col-3f9a2b1c).",
+      "columns": [
+        { "name": "id", "type": "TEXT", "primaryKey": true },
+        {
+          "name": "board_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "references": { "table": "boards", "column": "id", "onDelete": "CASCADE" }
+        },
+        { "name": "title", "type": "TEXT", "nullable": false },
+        { "name": "position", "type": "INTEGER", "nullable": false }
+      ],
+      "indexes": [
+        { "name": "idx_columns_board_position", "columns": ["board_id", "position"], "unique": false }
+      ]
+    },
+    {
+      "name": "cards",
+      "description": "Cards, ordered by position (0-based, contiguous) within their column. id is a text id, unique across all boards, in the same form the frontend uses (for example card-k2j4h1x9).",
+      "columns": [
+        { "name": "id", "type": "TEXT", "primaryKey": true },
+        {
+          "name": "column_id",
+          "type": "TEXT",
+          "nullable": false,
+          "references": { "table": "columns", "column": "id", "onDelete": "CASCADE" }
+        },
+        { "name": "title", "type": "TEXT", "nullable": false },
+        { "name": "details", "type": "TEXT", "nullable": false, "default": "" },
+        { "name": "position", "type": "INTEGER", "nullable": false }
+      ],
+      "indexes": [
+        { "name": "idx_cards_column_position", "columns": ["column_id", "position"], "unique": false }
+      ]
+    }
+  ],
+  "seed": {
+    "description": "Applied only when the users table is empty. Ids are generated when seeding.",
+    "user": { "username": "user" },
+    "board": { "title": "My Board" },
+    "columns": ["Backlog", "Discovery", "In Progress", "Review", "Done"],
+    "cards": "The eight demo cards from frontend/src/lib/kanban.ts (initialData), in the same columns and order."
+  }
+}

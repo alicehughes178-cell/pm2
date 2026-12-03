@@ -109,14 +109,14 @@ Success criteria
 
 Steps
 
-- [ ] Propose a schema supporting multiple users with one board per user: tables `users` (id, username, password_hash placeholder), `boards` (id, user_id unique, title), `columns` (id, board_id, title, position), `cards` (id, column_id, title, details, position, created_at, updated_at)
-- [ ] Save the schema as JSON in `docs/database-schema.json` (tables, columns, types, keys, constraints, indexes)
-- [ ] Write `docs/DATABASE.md`: approach, how `position` ordering works, how the DB is created on first start, seed data for user `user`
-- [ ] **APPROVAL GATE:** user signs off on the schema before any backend DB code
+- [x] Propose a schema supporting multiple users with one board per user: tables `users` (id, username, password_hash placeholder), `boards` (id, user_id unique, title), `columns` (id, board_id, title, position), `cards` (id, column_id, title, details, position, created_at, updated_at)
+- [x] Save the schema as JSON in `docs/database-schema.json` (tables, columns, types, keys, constraints, indexes)
+- [x] Write `docs/DATABASE.md`: approach, how `position` ordering works, how the DB is created on first start, seed data for user `user`
+- [x] **APPROVAL GATE:** user signs off on the schema before any backend DB code
 
 Tests
 
-- [ ] None (design only); schema JSON must be valid JSON
+- [x] None (design only); schema JSON must be valid JSON
 
 Success criteria
 
