@@ -71,5 +71,13 @@ export const useBoard = () => {
     void flush();
   };
 
-  return { board, updateBoard, loadFailed, saveFailed, sessionExpired };
+  // For a board the server has already saved (a chat reply): show it without saving
+  // it again, and drop any queued older save that would overwrite it.
+  const replaceBoard = (next: BoardData) => {
+    latest.current = next;
+    pending.current = null;
+    setBoard(next);
+  };
+
+  return { board, updateBoard, replaceBoard, loadFailed, saveFailed, sessionExpired };
 };

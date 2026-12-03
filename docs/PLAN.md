@@ -34,6 +34,7 @@ Frontend
 - Colour variables were renamed to match the scheme (`--accent-blue`, `--teal`, `--deep-teal`, `--navy`, `--navy-tint`, `--warm-grey`). Cards are white with Warm Grey borders; the scheme says Warm Grey for card backgrounds, so change this if you want grey cards.
 - Card editing is inline. Edit and Remove sit in a row at the bottom of each card, and the new card form is wrapped in a card. A column with one card reads "1 card".
 - Saving (`useBoard` hook): one save at a time, and only the newest board is kept while one is in flight, so typing never floods the server or arrives out of order. A failed save shows a message, the screen is not rolled back, and the next change retries (the whole board is sent each time). A 401 on load or save returns the user to sign in.
+- Chat sidebar (`ChatSidebar`): the conversation lives in the component's state and is sent as `history` (the messages before the new one) with each request. It is lost on reload, not stored. The sidebar stays mounted when hidden, so hiding it does not lose the conversation. It is fixed to the right edge, 380px wide: on screens 1024px and wider it starts open and the board sits beside it; on narrower screens it starts hidden (it would cover the board) and opens over it. "Hide chat" and "Open chat" buttons toggle it. The reply's board replaces the board on screen (`replaceBoard` in `useBoard`) without a second save, because the server already saved it; any queued older save is dropped so it cannot overwrite the AI's change. A 401 returns the user to sign in. Server error messages (`detail`) are shown as the error. One message at a time: Send is disabled while waiting.
 - Do not pass `disabled` to `useSortable`: it sets `aria-disabled` on the card and disables every control inside it. dnd-kit also gives each card `role="button"`, so tests match button names exactly.
 
 Scripts and tooling
@@ -48,6 +49,8 @@ Scripts and tooling
 - Playwright's own Chromium could not be installed here (a download lock was held by another project's install), so the end-to-end tests have only been run in Edge.
 - During the Part 6 live check, an older server unexpectedly answered on port 8000, and I could not find where it came from or reproduce it. If API routes give odd 404 or 405 responses, check what is listening on port 8000.
 - `next dev` on port 3000 has no `/api`, so the app only works through the backend on port 8000.
+- Chat and manual edits at the same moment: if the user edits the board while a chat request is in flight, the chat's board replaces the screen when it arrives, so that edit can be lost on screen (and an edit already saved before the chat ran is included, since the server reads the saved board). Not guarded, for simplicity.
+- The chat sidebar was checked visually at 1500px and 480px wide only, and the real-model browser run was done once by hand (not part of the automated suite, which mocks the AI).
 
 ## Architecture overview
 
@@ -56,12 +59,12 @@ Scripts and tooling
 - `scripts/` `start.ps1`, `stop.ps1`, `start.sh`, `stop.sh`. Start builds the frontend if needed and runs uvicorn in the background; stop kills the process via a PID file.
 - `docs/` plan, database documentation and `database-schema.json`.
 
-API (as built, except chat which is Part 9):
+API (as built):
 
 - `GET /api/hello` (also the start script's readiness check)
 - `POST /api/login`, `POST /api/logout`, `GET /api/me` (session cookie)
 - `GET /api/board`, `PUT /api/board` (whole board, used by drag and drop and edits)
-- `POST /api/chat` (message plus history in, reply plus optional operations out; backend applies operations and returns the updated board)
+- `POST /api/chat` (message plus history in; the AI's operations are applied by the backend; `{ reply, board }` out, board always included)
 
 ---
 
@@ -248,16 +251,16 @@ Success criteria
 
 Steps
 
-- [ ] Sidebar component in the frontend, using the colour scheme: message list, input, send button, loading indicator, error state; conversation history held in component state and sent with each request
-- [ ] Layout: board and sidebar side by side; sidebar collapsible so it works on smaller screens
-- [ ] When a chat response includes a changed board, update board state in the UI without a page reload
-- [ ] Update `frontend/AGENTS.md`, `README.md`
+- [x] Sidebar component in the frontend, using the colour scheme: message list, input, send button, loading indicator, error state; conversation history held in component state and sent with each request
+- [x] Layout: board and sidebar side by side; sidebar collapsible so it works on smaller screens
+- [x] When a chat response includes a changed board, update board state in the UI without a page reload
+- [x] Update `frontend/AGENTS.md`, `README.md`
 
 Tests
 
-- [ ] Vitest: sending a message shows it and the reply; loading and error states; board refreshes when the response contains a new board
-- [ ] Playwright with the AI call mocked at the network layer: chat message produces a reply and the board updates; plus one manual run against the real model, reported to the user
-- [ ] Full test run passes
+- [x] Vitest: sending a message shows it and the reply; loading and error states; board refreshes when the response contains a new board
+- [x] Playwright with the AI call mocked at the network layer: chat message produces a reply and the board updates; plus one manual run against the real model, reported to the user
+- [x] Full test run passes
 
 Success criteria
 

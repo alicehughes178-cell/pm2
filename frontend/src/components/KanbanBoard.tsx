@@ -13,6 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
+import { ChatSidebar } from "@/components/ChatSidebar";
 import { createId, moveCard } from "@/lib/kanban";
 import { useBoard } from "@/lib/useBoard";
 
@@ -21,8 +22,12 @@ type KanbanBoardProps = {
 };
 
 export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
-  const { board, updateBoard, loadFailed, saveFailed, sessionExpired } = useBoard();
+  const { board, updateBoard, replaceBoard, loadFailed, saveFailed, sessionExpired } = useBoard();
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  // Open beside the board on wide screens; on narrow ones it would cover the board
+  const [chatOpen, setChatOpen] = useState(
+    () => window.matchMedia?.("(min-width: 1024px)").matches ?? true
+  );
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -130,7 +135,11 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
       <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(101,176,183,0.25)_0%,_rgba(101,176,183,0.05)_55%,_transparent_70%)]" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(2,143,157,0.18)_0%,_rgba(2,143,157,0.05)_55%,_transparent_75%)]" />
 
-      <main className="relative mx-auto flex min-h-screen max-w-[1500px] flex-col gap-10 px-6 pb-16 pt-12">
+      <main
+        className={`relative mx-auto flex min-h-screen max-w-[1500px] flex-col gap-10 px-6 pb-16 pt-12 ${
+          chatOpen ? "lg:mr-[380px] lg:max-w-none" : ""
+        }`}
+      >
         <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/80 p-8 shadow-[var(--shadow)] backdrop-blur">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
@@ -146,13 +155,24 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
               </p>
             </div>
             <div className="flex flex-col items-end gap-4">
-              <button
-                type="button"
-                onClick={onLogout}
-                className="rounded-full bg-[var(--deep-teal)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110"
-              >
-                Sign out
-              </button>
+              <div className="flex gap-2">
+                {!chatOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setChatOpen(true)}
+                    className="rounded-full border border-[var(--deep-teal)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--deep-teal)] transition hover:bg-[var(--surface)]"
+                  >
+                    Open chat
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="rounded-full bg-[var(--deep-teal)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110"
+                >
+                  Sign out
+                </button>
+              </div>
               <div className="rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] px-5 py-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--navy-tint)]">
                   Focus
@@ -213,6 +233,13 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
           </DragOverlay>
         </DndContext>
       </main>
+
+      <ChatSidebar
+        open={chatOpen}
+        onBoard={replaceBoard}
+        onSessionExpired={onLogout}
+        onClose={() => setChatOpen(false)}
+      />
     </div>
   );
 };
