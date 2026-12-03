@@ -128,15 +128,15 @@ Success criteria
 
 Steps
 
-- [ ] SQLite access with the standard library `sqlite3` (no ORM); DB file at `backend/data/pm.db`, created with tables and seed user and default board (5 columns) if missing
-- [ ] `GET /api/board` returns the signed-in user's board in the same shape the frontend uses (`columns` with `cardIds`, `cards` map)
-- [ ] `PUT /api/board` replaces the board state for the signed-in user (columns titles, card contents and order)
-- [ ] Endpoints require the session cookie; 401 otherwise
-- [ ] Update `backend/AGENTS.md`
+- [x] SQLite access with the standard library `sqlite3` (no ORM); DB file at `backend/data/pm.db`, created with tables and seed user and default board (5 columns) if missing
+- [x] `GET /api/board` returns the signed-in user's board in the same shape the frontend uses (`columns` with `cardIds`, `cards` map)
+- [x] `PUT /api/board` replaces the board state for the signed-in user (columns titles, card contents and order)
+- [x] Endpoints require the session cookie; 401 otherwise
+- [x] Update `backend/AGENTS.md`
 
 Tests
 
-- [ ] pytest with a temporary DB per test: DB created when missing; seed data present; get board; rename column; add, edit, delete, move card persist; ordering preserved; two users do not see each other's boards; unauthenticated requests rejected; invalid payloads rejected with 422
+- [x] pytest with a temporary DB per test: DB created when missing; seed data present; get board; rename column; add, edit, delete, move card persist; ordering preserved; two users do not see each other's boards; unauthenticated requests rejected; invalid payloads rejected with 422
 
 Success criteria
 
