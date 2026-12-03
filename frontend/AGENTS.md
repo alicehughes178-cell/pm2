@@ -50,7 +50,7 @@ Commands: `npm run test:unit`, `npm run test:e2e`, `npm run test:all`. `test:e2e
 
 ## Known gaps against the project requirements
 
-- No AI chat yet (Parts 8 to 10)
+- No AI chat yet (Parts 9 and 10)
 - `next dev` on port 3000 has no `/api`, so sign in only works through the backend on port 8000
 
 Note: Next.js adds its own empty `role="alert"` element, so in Playwright match the login error by text, not `getByRole("alert")`. `tsconfig.json` has `"types": ["vitest/globals"]` so `tsc` accepts test globals.

@@ -37,7 +37,7 @@ Reading builds the shape the frontend already uses:
 
 ## Creation and seeding
 
-On backend start, if `backend/data/pm.db` does not exist it is created (the `data/` folder too), the tables and indexes are created, and the pragma is applied. If the `users` table is empty, the seed is applied: user `user`, a board titled "My Board", the five columns (Backlog, Discovery, In Progress, Review, Done) and the eight demo cards from the current frontend, so a fresh install looks like the demo. To reset, stop the server and delete the file. `backend/data/` will be added to `.gitignore` in Part 6.
+On backend start, if `backend/data/pm.db` does not exist it is created (the `data/` folder too), the tables and indexes are created, and the pragma is applied. If the `users` table is empty, the seed is applied: user `user`, a board titled "My Board", the five columns (Backlog, Discovery, In Progress, Review, Done) and the eight demo cards from the current frontend, so a fresh install looks like the demo. To reset, stop the server and delete the file. `backend/data/` is git-ignored. The `PM_DB_PATH` environment variable points the backend at a different file (the end-to-end tests use `backend/data/e2e.db`).
 
 ## What is not stored
 
