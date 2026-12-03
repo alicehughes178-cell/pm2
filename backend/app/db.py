@@ -1,10 +1,12 @@
+import os
 import secrets
 import sqlite3
 from pathlib import Path
 
 from app.models import Board
 
-DB_PATH = Path(__file__).resolve().parents[1] / "data" / "pm.db"
+# PM_DB_PATH lets the end-to-end tests use a separate database file
+DB_PATH = Path(os.environ.get("PM_DB_PATH") or Path(__file__).resolve().parents[1] / "data" / "pm.db")
 
 # Mirrors docs/database-schema.json (a test checks they stay in step).
 SCHEMA = """

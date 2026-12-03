@@ -13,4 +13,4 @@ The first run installs frontend dependencies and builds the frontend, which take
 
 Backend: `cd backend && uv run pytest`
 Frontend unit: `cd frontend && npm run test:unit`
-End to end: `cd frontend && npm run test:e2e` (set `PLAYWRIGHT_CHANNEL=msedge` to use Edge)
+End to end: `cd frontend && npm run test:e2e` (uses its own server on port 8100 and its own database; set `PLAYWRIGHT_CHANNEL=msedge` to use Edge)

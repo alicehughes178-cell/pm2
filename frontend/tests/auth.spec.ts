@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { login, removeButton, savedBoard, signInWithKnownBoard } from "./helpers";
 
 test("shows the login form and no board when not signed in", async ({ page }) => {
   await page.goto("/");
@@ -34,4 +34,18 @@ test("signs out and then needs to sign in again", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   await expect(page.locator('[data-testid^="column-"]')).toHaveCount(0);
+});
+
+test("board changes survive signing out and back in", async ({ page }) => {
+  await signInWithKnownBoard(page);
+  await removeButton(page, "Align roadmap themes").click();
+  await expect(page.getByText("Align roadmap themes")).toHaveCount(0);
+  await expect.poll(async () => (await savedBoard(page)).cards["card-1"]).toBeUndefined();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+
+  await login(page);
+  await expect(page.getByText("Align roadmap themes")).toHaveCount(0);
+  await expect(page.getByText("Gather customer signals")).toBeVisible();
 });

@@ -148,16 +148,16 @@ Success criteria
 
 Steps
 
-- [ ] Frontend loads the board from `GET /api/board` after sign in; shows a loading state
-- [ ] Every change (rename, add, edit, delete, move) is saved through `PUT /api/board`; show a simple error message if a save fails
-- [ ] Remove `initialData` from runtime use (keep only as test fixture if needed)
-- [ ] Update `frontend/AGENTS.md`
+- [x] Frontend loads the board from `GET /api/board` after sign in; shows a loading state
+- [x] Every change (rename, add, edit, delete, move) is saved through `PUT /api/board`; show a simple error message if a save fails
+- [x] Remove `initialData` from runtime use (keep only as test fixture if needed)
+- [x] Update `frontend/AGENTS.md`
 
 Tests
 
-- [ ] Vitest: board loads from a mocked API; each change calls the API with the right payload; failed save shows an error
-- [ ] Playwright against the real backend with a fresh DB: changes survive a page reload; changes survive logout and login; changes survive a server restart
-- [ ] Full test run (`pytest`, `npm run test:unit`, `npm run test:e2e`) passes
+- [x] Vitest: board loads from a mocked API; each change calls the API with the right payload; failed save shows an error
+- [x] Playwright against the real backend with a fresh DB: changes survive a page reload; changes survive logout and login; changes survive a server restart
+- [x] Full test run (`pytest`, `npm run test:unit`, `npm run test:e2e`) passes
 
 Success criteria
 

@@ -1,6 +1,6 @@
 # Frontend
 
-Next.js (App Router, TypeScript, Tailwind CSS v4) Kanban board, built as a static export (`output: "export"` in `next.config.ts`) into `out/`, which the FastAPI backend serves at `/`. Board state currently lives in React state and is lost on reload. The only backend calls are the sign in endpoints.
+Next.js (App Router, TypeScript, Tailwind CSS v4) Kanban board, built as a static export (`output: "export"` in `next.config.ts`) into `out/`, which the FastAPI backend serves at `/`. The board is loaded from `GET /api/board` and every change is saved with `PUT /api/board`, so it persists across reloads, sign ins and server restarts. The other backend calls are the sign in endpoints.
 
 ## Stack
 
@@ -19,8 +19,9 @@ Next.js (App Router, TypeScript, Tailwind CSS v4) Kanban board, built as a stati
 - `src/app/globals.css` - CSS variables (colours, shadow) and the `.font-display` class
 - `src/components/AuthGate.tsx` - client component; calls `GET /api/me` on load and shows a loading state, `LoginForm` (401) or `KanbanBoard` (200); handles sign out via `POST /api/logout`
 - `src/components/LoginForm.tsx` - username and password form posting to `/api/login`; shows "Invalid username or password" on failure
-- `src/lib/kanban.ts` - types (`Card`, `Column`, `BoardData`), `initialData` (5 columns, 8 cards), `moveCard` (pure function handling reorder within a column, move across columns, and drop on a column), `createId`
-- `src/components/KanbanBoard.tsx` - client component taking an `onLogout` prop (Sign out button in the header); owns `BoardData` state and the dnd-kit `DndContext`; handlers for drag, rename column, add card, edit card, delete card; renders the header and a 5-column grid
+- `src/lib/kanban.ts` - types (`Card`, `Column`, `BoardData`), `moveCard` (pure function handling reorder within a column, move across columns, and drop on a column), `createId`
+- `src/lib/useBoard.ts` - hook that loads the board and saves changes. `updateBoard(change)` applies a change and queues a save. Saves go one at a time and only the newest board is kept while one is in flight, so typing in a column title does not flood the server or arrive out of order. Exposes `loadFailed`, `saveFailed` (shown as a message; the next change retries because the whole board is sent each time) and `sessionExpired` (a 401, which returns the user to sign in)
+- `src/components/KanbanBoard.tsx` - client component taking an `onLogout` prop (Sign out button in the header); uses `useBoard` and the dnd-kit `DndContext`; shows loading, load-error and save-error states; handlers for drag, rename column, add card, edit card, delete card; renders the header and a 5-column grid
 - `src/components/KanbanColumn.tsx` - droppable column with editable title input, card count, sortable card list, empty state and `NewCardForm`
 - `src/components/KanbanCard.tsx` - sortable card showing title, details, Edit and Remove buttons; Edit swaps the card for an inline form (Save / Cancel). Drag listeners are removed while editing. Do not pass `disabled` to `useSortable` here: it sets `aria-disabled` on the card, which disables every control inside it
 - `src/components/KanbanCardPreview.tsx` - card visual used inside `DragOverlay`
@@ -39,16 +40,17 @@ Column order and card order within a column are both array order. Card ids look 
 ## Tests
 
 - `src/lib/kanban.test.ts` - `moveCard` unit tests
+- `src/components/KanbanBoard.test.tsx` - with `fetch` mocked: loading, board comes from the API, load failure, expired session; each change (rename, add, edit, remove) sends the right board; cancel and empty title send nothing; failed save shows a message and the next success clears it; saves are one at a time with the newest last; singular card label. dnd-kit gives each card `role="button"`, so query Save/Cancel by exact name (`{ name: "Save" }`), not a regex
 - `src/components/AuthGate.test.tsx` - loading, login form, existing session, failed session check, successful and failed login, sign out (fetch mocked)
-- `src/components/KanbanBoard.test.tsx` - renders 5 columns, renames a column, adds and removes a card, edits a card (save, cancel, empty title rejected). dnd-kit gives each card `role="button"`, so query Save/Cancel by exact name (`{ name: "Save" }`), not a regex
-- `tests/auth.spec.ts` - Playwright: login form when signed out, wrong credentials, sign in, session survives reload, sign out. `tests/helpers.ts` has `login(page)`, used by `tests/kanban.spec.ts`
-- `tests/kanban.spec.ts` - Playwright (signs in first): board loads, add card, drag card between columns, edit card, rename column
+- `src/test/fixtures.ts` - `testBoard`, the demo board with fixed ids (also used by the e2e tests to reset the board); `src/test/mockApi.ts` - fake `fetch` keyed by "METHOD /url"
+- `tests/auth.spec.ts` - Playwright: login form when signed out, wrong credentials, sign in, session survives reload, sign out, changes survive sign out and sign in
+- `tests/kanban.spec.ts` - Playwright: each change (add, edit, remove, rename while typing quickly, move between columns, reorder within a column) is checked on the server and again after a reload; save failure message and recovery; session ending while editing. `tests/helpers.ts` has `login` (through the form), `signInWithKnownBoard` (through the API, resets the board to `testBoard`), `savedBoard`, and `removeButton` (match the exact name: the card itself has `role="button"`)
 
-Commands: `npm run test:unit`, `npm run test:e2e`, `npm run test:all`. `test:e2e` rebuilds `out/` first, then Playwright starts the FastAPI server (`uv run uvicorn` in `../backend`, port 8000) unless one is already running, so port 8000 must be free or hold this app. Set `PLAYWRIGHT_CHANNEL=msedge` to use installed Edge when Playwright's Chromium is not installed.
+Commands: `npm run test:unit`, `npm run test:e2e`, `npm run test:all`. `test:e2e` rebuilds `out/`, then Playwright starts its own FastAPI server on port 8100 with a separate database (`backend/data/e2e.db`, via `PM_DB_PATH`), so it never touches the app on port 8000 or its data, and never reuses a stale server. Tests run one at a time (`workers: 1`) because they share one user and one board. The browser window is made tall in `kanban.spec.ts` so every card is on screen for dragging. Set `PLAYWRIGHT_CHANNEL=msedge` to use installed Edge when Playwright's Chromium is not installed. Server restarts are covered by the backend tests, not Playwright.
 
 ## Known gaps against the project requirements
 
-- No persistence or AI chat yet (Parts 6 to 10)
+- No AI chat yet (Parts 8 to 10)
 - `next dev` on port 3000 has no `/api`, so sign in only works through the backend on port 8000
 
 Note: Next.js adds its own empty `role="alert"` element, so in Playwright match the login error by text, not `getByRole("alert")`. `tsconfig.json` has `"types": ["vitest/globals"]` so `tsc` accepts test globals.

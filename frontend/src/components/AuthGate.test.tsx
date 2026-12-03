@@ -1,8 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthGate } from "@/components/AuthGate";
+import { testBoard } from "@/test/fixtures";
 
-const reply = (status: number) => Promise.resolve(new Response("{}", { status }));
+const reply = (status: number, body: unknown = {}) =>
+  Promise.resolve(new Response(JSON.stringify(body), { status }));
+const board = () => reply(200, testBoard);
 
 const mockFetch = (handlers: Record<string, () => Promise<Response>>) => {
   const fetchMock = vi.fn((url: string) => {
@@ -39,7 +42,7 @@ describe("AuthGate", () => {
   });
 
   it("shows the board when a session already exists", async () => {
-    mockFetch({ "/api/me": () => reply(200) });
+    mockFetch({ "/api/me": () => reply(200), "/api/board": board });
     render(<AuthGate />);
     expect(await screen.findAllByTestId(/column-/)).toHaveLength(5);
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
@@ -55,6 +58,7 @@ describe("AuthGate", () => {
     const fetchMock = mockFetch({
       "/api/me": () => reply(401),
       "/api/login": () => reply(200),
+      "/api/board": board,
     });
     render(<AuthGate />);
     await signIn("user", "password");
@@ -86,6 +90,7 @@ describe("AuthGate", () => {
   it("signs out and returns to the login form", async () => {
     const fetchMock = mockFetch({
       "/api/me": () => reply(200),
+      "/api/board": board,
       "/api/logout": () => reply(200),
     });
     render(<AuthGate />);
