@@ -23,7 +23,10 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
   return (
     <div className="mt-4">
       {isOpen ? (
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-3 rounded-2xl border border-[var(--stroke)] bg-white px-4 py-4 shadow-[0_12px_24px_rgba(0,43,55,0.08)]"
+        >
           <input
             value={formState.title}
             onChange={(event) =>

@@ -86,20 +86,18 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
           </div>
         </form>
       ) : (
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h4 className="font-display text-base font-semibold text-[var(--navy)]">
-              {card.title}
-            </h4>
-            <p className="mt-2 text-sm leading-6 text-[var(--navy-tint)]">
-              {card.details}
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-1">
+        <div>
+          <h4 className="font-display text-base font-semibold text-[var(--navy)]">
+            {card.title}
+          </h4>
+          <p className="mt-2 text-sm leading-6 text-[var(--navy-tint)]">
+            {card.details}
+          </p>
+          <div className="mt-4 flex items-center justify-end gap-2 border-t border-[var(--stroke)] pt-3">
             <button
               type="button"
               onClick={startEditing}
-              className="rounded-full border border-transparent px-2 py-1 text-xs font-semibold text-[var(--teal)] transition hover:border-[var(--stroke)]"
+              className="rounded-full border border-[var(--stroke)] px-3 py-1 text-xs font-semibold text-[var(--teal)] transition hover:border-[var(--teal)]"
               aria-label={`Edit ${card.title}`}
             >
               Edit
@@ -107,7 +105,7 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
             <button
               type="button"
               onClick={() => onDelete(card.id)}
-              className="rounded-full border border-transparent px-2 py-1 text-xs font-semibold text-[var(--navy-tint)] transition hover:border-[var(--stroke)] hover:text-[var(--navy)]"
+              className="rounded-full border border-[var(--stroke)] px-3 py-1 text-xs font-semibold text-[var(--navy-tint)] transition hover:border-[var(--navy-tint)] hover:text-[var(--navy)]"
               aria-label={`Delete ${card.title}`}
             >
               Remove

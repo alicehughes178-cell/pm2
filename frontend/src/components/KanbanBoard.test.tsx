@@ -89,4 +89,11 @@ describe("KanbanBoard", () => {
 
     expect(within(column).getByLabelText("Card title")).toBeInTheDocument();
   });
+
+  it("uses the singular label for a column with one card", () => {
+    render(<KanbanBoard onLogout={() => {}} />);
+    const [backlog, discovery] = screen.getAllByTestId(/column-/i);
+    expect(within(backlog).getByText("2 cards")).toBeInTheDocument();
+    expect(within(discovery).getByText("1 card")).toBeInTheDocument();
+  });
 });
