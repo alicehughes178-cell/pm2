@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from app import ai
+from app.chat import AIResponse
 
 
 class FakeClient:
@@ -48,6 +49,41 @@ def test_blank_api_key_gives_a_clear_error(monkeypatch):
 def test_client_is_built_when_a_key_is_present(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
     assert ai.get_client().api_key == "test-key-not-real"
+
+
+class FakeParseClient:
+    """Stands in for the OpenAI client's structured-output call."""
+
+    def __init__(self, parsed):
+        self.calls = []
+        self.responses = SimpleNamespace(parse=self.parse)
+        self.parsed = parsed
+
+    def parse(self, **kwargs):
+        self.calls.append(kwargs)
+        return SimpleNamespace(output_parsed=self.parsed)
+
+
+def test_ask_structured_sends_messages_model_and_format():
+    parsed = AIResponse(reply="hi", operations=[])
+    client = FakeParseClient(parsed)
+    messages = [{"role": "user", "content": "hello"}]
+
+    result = ai.ask_structured(messages, AIResponse, client=client)
+
+    assert result is parsed
+    assert client.calls == [{"model": "gpt-6.2-sol", "input": messages, "text_format": AIResponse}]
+
+
+def test_ask_structured_rejects_an_unusable_answer():
+    with pytest.raises(ai.AIOutputError, match="usable answer"):
+        ai.ask_structured([], AIResponse, client=FakeParseClient(None))
+
+
+def test_ask_structured_without_a_key_gives_the_clear_error(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(ai.AIConfigError, match="OPENAI_API_KEY is not set"):
+        ai.ask_structured([], AIResponse)
 
 
 @pytest.mark.skipif(not os.environ.get("OPENAI_API_KEY"), reason="OPENAI_API_KEY is not set")

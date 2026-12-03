@@ -26,6 +26,7 @@ Backend
 - Validation: unique column ids; every card in exactly one column; each card's key equals its id; no id shared by a column and a card; card titles non-empty (422 otherwise). Column titles may be empty, because the UI lets a title be cleared while typing. An id already used by another board gives 409.
 - Columns are not enforced as fixed on the server (a client could send any set). The UI only ever sends five.
 - AI: the OpenAI Responses API (`client.responses.create`, and `responses.parse` for Structured Outputs in Part 9). The key is loaded with python-dotenv from the root `.env`; requests time out after 60 seconds. The 2+2 connectivity check is a command (`uv run python -m app.ai`), not an HTTP endpoint, so nothing unauthenticated can spend API credit.
+- Chat (`POST /api/chat`): the model is given a system prompt containing the current board JSON, then the history (sent by the browser, never stored on the server), then the message, and must answer with `{ reply, operations }`. The operations are applied by plain code to a copy of the board. New cards get backend-generated ids. An operation with an unknown id or blank title is skipped and the others still apply; the user is told in the reply. The board is always returned. AI failures give 502 with a generic message, a missing key gives 503. No cap on history length (local MVP). The operation union is a plain union because Structured Outputs rejects the `oneOf` that a discriminated union produces.
 - The test client uses `httpx2` (Starlette deprecated `httpx`). The frontend is mounted with `StaticFiles(check_dir=False)` so the app imports, and API tests run, before the frontend has been built.
 
 Frontend
@@ -227,15 +228,15 @@ Success criteria
 
 Steps
 
-- [ ] `POST /api/chat` body: `{ message, history }`. Backend loads the user's board JSON and calls the AI with: system prompt, board JSON, history, and the user message
-- [ ] Structured Output schema (Pydantic): `{ reply: string, operations: Operation[] }` where operation is one of `create_card(column_id, title, details)`, `update_card(card_id, title?, details?)`, `move_card(card_id, column_id, position)`, `delete_card(card_id)`, `rename_column(column_id, title)`. Operations list may be empty
-- [ ] Backend validates and applies operations to the board in order, skipping or rejecting ones that reference unknown ids, saves, and returns `{ reply, board }`
-- [ ] Update `backend/AGENTS.md`
+- [x] `POST /api/chat` body: `{ message, history }`. Backend loads the user's board JSON and calls the AI with: system prompt, board JSON, history, and the user message
+- [x] Structured Output schema (Pydantic): `{ reply: string, operations: Operation[] }` where operation is one of `create_card(column_id, title, details)`, `update_card(card_id, title?, details?)`, `move_card(card_id, column_id, position)`, `delete_card(card_id)`, `rename_column(column_id, title)`. Operations list may be empty
+- [x] Backend validates and applies operations to the board in order, skipping (not rejecting) ones that reference unknown ids and telling the user in the reply, saves, and returns `{ reply, board }`; AI failures give 502, a missing key 503
+- [x] Update `backend/AGENTS.md`
 
 Tests
 
-- [ ] pytest (mocked AI): the prompt contains the board JSON, history and question; a reply with no operations leaves the board unchanged; each operation type is applied correctly; multiple operations in one reply apply in order; unknown ids handled without corrupting the board; malformed AI output returns a clear error; unauthenticated rejected
-- [ ] pytest real call (skipped without key): ask the AI to create a card and check the board changed
+- [x] pytest (mocked AI): the prompt contains the board JSON, history and question; a reply with no operations leaves the board unchanged; each operation type is applied correctly; multiple operations in one reply apply in order; unknown ids handled without corrupting the board; malformed AI output returns a clear error; unauthenticated rejected
+- [x] pytest real call (skipped without key): ask the AI to create a card and check the board changed
 
 Success criteria
 
